@@ -62,6 +62,11 @@ const RADII  = [0, 16, 30, 50];   // por tamaño 1, 2, 3
 const SPEEDS = [0, 85, 55, 32];   // velocidad base por tamaño
 const POINTS = [0, 100, 50, 20];  // puntos por tamaño
 
+// Variación con imagen, solo para asteroides grandes
+const ROCK_CHANCE = 1 / 3;
+const rockImg = new Image();
+rockImg.src = 'assets/asteroid-large.png';
+
 class Asteroid {
   constructor(x, y, size = 3) {
     this.x    = x;
@@ -76,6 +81,8 @@ class Asteroid {
     this.vy = Math.sin(angle) * speed;
     this.rotSpeed = rand(-1.2, 1.2);
     this.rot = rand(0, Math.PI * 2);
+
+    this.isRock = size === 3 && Math.random() < ROCK_CHANCE;
 
     // Polígono irregular
     const n = randInt(8, 13);
@@ -105,6 +112,15 @@ class Asteroid {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
+
+    // Si la imagen no está cargada, se dibuja el polígono
+    if (this.isRock && rockImg.complete && rockImg.naturalWidth > 0) {
+      const d = this.radius * 2;
+      ctx.drawImage(rockImg, -this.radius, -this.radius, d, d);
+      ctx.restore();
+      return;
+    }
+
     ctx.strokeStyle = '#fff';
     ctx.lineWidth   = 1.5;
     ctx.lineJoin    = 'round';
