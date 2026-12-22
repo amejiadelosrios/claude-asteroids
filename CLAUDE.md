@@ -22,7 +22,7 @@ All game logic is in `game.js`; `index.html` only provides the canvas and loads 
 
 - **Loop**: `loop()` runs `update(dt)` then `draw()` on every `requestAnimationFrame`. `dt` is in seconds, capped at 0.05.
 - **State machine**: the global `state` is `'playing'`, `'dead'` (2 s respawn delay) or `'gameover'`. `update()` returns early for the last two, updating only some entities, so new per-frame logic must be added to each state where it should run.
-- **Entities**: `Ship`, `Asteroid`, `Bullet` and `Particle` share an informal interface: `update(dt)`, `draw()` and a `dead` flag. Entities are marked `dead` and then filtered out of their global array (`bullets`, `asteroids`, `particles`) in `update()`. A new entity type needs its own array, initialized in `initGame()`, handled in `nextLevel()`, and wired into `update()` and `draw()`.
+- **Entities**: `Ship`, `Asteroid`, `Bullet`, `Particle` and `PowerUp` share an informal interface: `update(dt)`, `draw()` and a `dead` flag. Entities are marked `dead` and then filtered out of their global array (`bullets`, `asteroids`, `particles`, `powerups`) in `update()`. A new entity type needs its own array, initialized in `initGame()`, handled in `nextLevel()`, and wired into `update()` and `draw()`.
 - **Input**: `keys[code]` is for held keys; `pressed(code)` is for one action per press and consumes the press when read, so read it only once per frame for each key. Both use `e.code`.
 - **Asteroid sizes**: 3 (large) to 1 (small), used as the index into `RADII`, `SPEEDS` and `POINTS`; index 0 is unused.
 - **`ship.reset()`** is used for both respawns and new levels, and grants 3 s of invincibility each time.
@@ -32,7 +32,8 @@ All game logic is in `game.js`; `index.html` only provides the canvas and loads 
 - Ship drag (`DRAG`) is applied per frame, not scaled by `dt`, so ship handling depends on the refresh rate.
 - Positions wrap at the edges (except particles), but `dist()` is plain Euclidean distance, so collisions are not detected across an edge.
 - The canvas size is set in both `index.html` and the `W`/`H` constants in `game.js`.
-- The README description mentions power-ups and a shooting star, but both were removed from the code (commit `13e713f`).
+- The triple-shot power-up drops exactly once per level, from the `powerupDropAt`-th asteroid destroyed in it (`schedulePowerup()` redraws it in `initGame()` and `nextLevel()`). `nextLevel()` deliberately doesn't clear `powerups`, and `ship.reset()` doesn't touch `tripleTimer`, so both survive a level change; `killShip()` cancels the effect.
+- Other power-ups (shield, rapid fire) and the shooting star were removed in commit `13e713f`.
 
 ## Conventions
 
