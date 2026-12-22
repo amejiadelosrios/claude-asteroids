@@ -32,8 +32,10 @@ All game logic is in `game.js`; `index.html` only provides the canvas and loads 
 - Ship drag (`DRAG`) is applied per frame, not scaled by `dt`, so ship handling depends on the refresh rate.
 - Positions wrap at the edges (except particles), but `dist()` is plain Euclidean distance, so collisions are not detected across an edge.
 - The canvas size is set in both `index.html` and the `W`/`H` constants in `game.js`.
-- The triple-shot power-up drops exactly once per level, from the `powerupDropAt`-th asteroid destroyed in it (`schedulePowerup()` redraws it in `initGame()` and `nextLevel()`). `nextLevel()` deliberately doesn't clear `powerups`, and `ship.reset()` doesn't touch `tripleTimer`, so both survive a level change; `killShip()` cancels the effect.
-- Other power-ups (shield, rapid fire) and the shooting star were removed in commit `13e713f`.
+- Two power-up types, triple shot and shield, are configured in `POWERUPS`. Each drops exactly once per level, from the `tripleDropAt`-th and `shieldDropAt`-th asteroid destroyed in it (always different; `schedulePowerups()` redraws them in `initGame()` and `nextLevel()`).
+- `nextLevel()` deliberately doesn't clear `powerups`, and `ship.reset()` doesn't touch `tripleTimer` or `shieldTimer`, so they survive a level change; `killShip()` cancels both effects.
+- Destroy asteroids through `destroyAsteroid()`, which handles score, particles, the drop count and splitting. Bullets and the shield both use it.
+- An older rapid-fire power-up and the shooting star were removed in commit `13e713f`.
 
 ## Conventions
 
